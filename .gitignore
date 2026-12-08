@@ -1,0 +1,25 @@
+# Runtime databases and uploaded faculty photos
+faculty.db
+faculty.db-*
+faculty-demo.db
+faculty-demo.db-*
+*.db-wal
+*.db-shm
+*.db-journal
+photos/
+demo-photos/
+
+# Build output
+target/
+
+# Local environment / secrets
+.env
+.env.*
+
+# IDE / OS files
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
