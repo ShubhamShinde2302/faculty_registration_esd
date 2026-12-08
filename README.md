@@ -49,7 +49,7 @@ To use the packaged application, complete the Google setup below, set the three 
 | Submit a text file renamed .png, an oversized image, or omit a required field. | The upload or form is rejected. |
 | Sign out and sign in with the second account. | The course catalogue is visible and registration is restricted. The integration test also exercises server-side access control. |
 
-## Design decisions and viva guide
+## Design decisions
 
 - Each Courses row represents one offering (year and term). All Course_Schedule rows are checked. A clash requires equal year, term and weekday, with startA < endB and startB < endA. The time field contains a validated, single-day 24-hour interval HH:mm-HH:mm. Courses with no published schedule are unavailable.
 - Faculty are Employees. SQLite allocates employee_id. Faculty_Courses is authoritative for teaching assignments and permits co-teaching. The diagram's optional Courses.faculty can identify a lead faculty member. Section 3.1 does not designate a lead.
