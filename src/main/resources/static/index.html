@@ -1,22 +1,13 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Faculty registration · Academic ERP</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
-<body><header><strong>Academic ERP</strong><span id="account"></span><button hidden id="logout" type="button">Sign out</button></header>
-<main><h1>Faculty registration</h1><p role="status" id="status" aria-live="polite"></p>
-<section hidden id="login"><h2>Sign in to continue</h2><p>Use your university Google account to access the course catalogue or register faculty.</p><a class="action" href="/oauth2/authorization/google">Continue with Google</a></section>
-<section hidden id="demo"><h2>Local demo</h2>
-<p>Choose Admin to register faculty or Normal User to view the course catalogue.</p>
-<form action="/login" method="post">
-<input type="hidden" id="demoCsrf"><input type="hidden" name="password" value="local-demo">
-<button class="action" name="username" value="admin@example.test">Continue as Admin</button>
-<button name="username" value="reader@example.test">Continue as Normal User</button>
-</form></section>
-<form id="registration" hidden>
-<section><h2>Faculty details</h2><div class="grid">
-<label>First name<input required name="firstName" maxlength="80" autocomplete="given-name"></label>
-<label>Last name<input required name="lastName" maxlength="80" autocomplete="family-name"></label>
-<label>Email address<input required type="email" name="email" maxlength="254" autocomplete="email"></label>
-<label>Academic title<input required name="title" maxlength="80" placeholder="e.g. Assistant Professor"></label>
-<label>Department<select required name="department"><option value="">Select department</option></select></label>
-<label>Photograph <small>JPEG or PNG · up to 2 MB · 8 megapixels</small><input required name="photograph" type="file" accept="image/jpeg,image/png"></label></div></section>
-<section><h2>Teaching assignments</h2><label>Course<select id="picker"></select></label><p class="hint">Courses with overlapping meetings are disabled. Remove a selection to make its time slot available.</p><ul id="selected"></ul></section>
-<button class="action" id="submit">Register faculty</button></form>
-<section hidden id="reader"><h2>Course catalogue</h2><p>Faculty registration is available to administrators.</p><ul id="catalogue"></ul></section></main></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Faculty registration · Academic ERP</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

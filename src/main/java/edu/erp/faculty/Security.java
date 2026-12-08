@@ -10,6 +10,8 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUserAuthority;
 import org.springframework.security.core.authority.mapping.GrantedAuthoritiesMapper;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 
 @Configuration
 class Security {
@@ -42,8 +44,15 @@ class Security {
             .requestMatchers(HttpMethod.GET,"/api/session","/api/catalog").authenticated()
             .anyRequest().denyAll())
             .exceptionHandling(e -> e.defaultAuthenticationEntryPointFor(
-                (req,res,ex) -> res.setStatus(401),new AntPathRequestMatcher("/api/**")))
+                (req,res,ex) -> apiError(res,401,"Sign in to continue."),new AntPathRequestMatcher("/api/**"))
+                .accessDeniedHandler((req,res,ex) -> apiError(res,403,"Access denied or session token expired.")))
             .logout(l -> l.logoutSuccessUrl("/"));
+    }
+
+    private static void apiError(HttpServletResponse response,int status,String message) throws IOException {
+        response.setStatus(status);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"message\":\""+message+"\"}");
     }
 
     @Bean @Profile("!demo")

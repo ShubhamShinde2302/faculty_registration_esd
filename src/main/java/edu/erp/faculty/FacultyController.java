@@ -25,9 +25,9 @@ class FacultyController {
     }
     @PostMapping(value="/faculty",consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    Map<String,Long> register(@RequestParam String firstName,@RequestParam String lastName,@RequestParam String email,
-        @RequestParam String title,@RequestParam int department,@RequestParam List<Integer> courseIds,
-        @RequestParam MultipartFile photograph) throws IOException {
+    Map<String,Long> register(@RequestParam("firstName") String firstName,@RequestParam("lastName") String lastName,@RequestParam("email") String email,
+        @RequestParam("title") String title,@RequestParam("department") int department,@RequestParam("courseIds") List<Integer> courseIds,
+        @RequestParam("photograph") MultipartFile photograph) throws IOException {
         return Map.of("employeeId",registration.register(firstName,lastName,email,title,department,courseIds,photograph));
     }
 }

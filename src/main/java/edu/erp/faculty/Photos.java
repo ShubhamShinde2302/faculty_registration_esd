@@ -15,9 +15,10 @@ class Photos {
     Photos(@Value("${faculty.photo-dir}") String dir) { root=Path.of(dir).toAbsolutePath(); }
 
     BufferedImage decode(MultipartFile file) {
-        if(file.isEmpty() || file.getSize()>2L*1024*1024)
+        if(file==null || file.isEmpty() || file.getSize()>2L*1024*1024)
             throw new IllegalArgumentException("Choose a JPEG or PNG photograph up to 2 MB.");
         try(var stream=file.getInputStream(); var input=ImageIO.createImageInputStream(stream)) {
+            if(input==null) throw new IllegalArgumentException("The photograph could not be read.");
             var readers=ImageIO.getImageReaders(input);
             if(!readers.hasNext()) throw new IllegalArgumentException("The photograph must be a JPEG or PNG image.");
             var reader=readers.next();
@@ -27,7 +28,9 @@ class Photos {
                 reader.setInput(input);
                 if((long)reader.getWidth(0)*reader.getHeight(0)>8_000_000)
                     throw new IllegalArgumentException("The photograph exceeds 8 megapixels.");
-                return reader.read(0);
+                var image=reader.read(0);
+                if(image==null) throw new IllegalArgumentException("The photograph could not be read.");
+                return image;
             } finally { reader.dispose(); }
         } catch(IOException e) { throw new IllegalArgumentException("The photograph could not be read."); }
     }

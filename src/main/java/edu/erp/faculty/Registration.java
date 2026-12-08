@@ -21,7 +21,7 @@ class Registration {
         this.catalog=catalog; this.photos=photos; this.transactions=transactions;
     }
     static String field(String value,String label,int max) {
-        String trimmed=value.strip();
+        String trimmed=value==null ? "" : value.strip();
         if(trimmed.isBlank() || trimmed.length()>max || trimmed.chars().anyMatch(Character::isISOControl))
             throw new IllegalArgumentException("Enter a valid "+label+" (maximum "+max+" characters).");
         return trimmed;
@@ -30,7 +30,7 @@ class Registration {
         String f=field(first,"first name",80), l=field(last,"last name",80);
         String address=field(email,"email",254).toLowerCase(Locale.ROOT), rank=field(title,"title",80);
         if(!address.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) throw new IllegalArgumentException("Enter a valid email address.");
-        if(ids.isEmpty() || new HashSet<>(ids).size()!=ids.size()) throw new IllegalArgumentException("Select one or more distinct courses.");
+        if(ids==null || ids.isEmpty() || ids.size()>1000 || ids.contains(null) || new HashSet<>(ids).size()!=ids.size()) throw new IllegalArgumentException("Select one or more distinct courses.");
         var image=photos.decode(file);
         Path photo=photos.save(image);
         try {
@@ -54,6 +54,9 @@ class Registration {
                 for(int course:ids) db.update("INSERT INTO Faculty_Courses(faculty,course_id) VALUES(?,?)",employee,course);
                 return employee;
             });
-        } catch(RuntimeException e) { Files.deleteIfExists(photo); throw e; }
+        } catch(RuntimeException e) {
+            try { Files.deleteIfExists(photo); } catch(IOException cleanup) { e.addSuppressed(cleanup); }
+            throw e;
+        }
     }
 }

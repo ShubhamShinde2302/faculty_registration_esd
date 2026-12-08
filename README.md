@@ -1,6 +1,6 @@
 # Academic ERP · 3.1 Faculty Registration
 
-A Spring Boot 3 / Java 17 web application with a same-origin HTML and JavaScript frontend, Spring Security Google OpenID Connect and SQLite persistence. The seed data are fictional.
+A Spring Boot 3 / Java 17 web application with a same-origin React 19 frontend (JSX components, hooks and state), Spring Security Google OpenID Connect and SQLite persistence. The seed data are fictional.
 
 ## Start the Windows demo
 
@@ -21,7 +21,7 @@ Keep the app folder and its lib subfolder together. Open the folder containing p
 
 ## Run with Google sign-in
 
-To use the packaged application, complete the Google setup below, set the three variables in your terminal and run `java -jar app/faculty-registration.jar` in that same terminal. Maven is needed only to build or test source changes.
+To use the packaged application, complete the Google setup below, set the three variables in your terminal and run `java -jar app/faculty-registration.jar` in that same terminal. Maven and Node.js are needed only to build or test source changes.
 
 
 1. Install a JDK (17 or 21) and Apache Maven 3.6.3 or later. Extract this project and open a terminal in the folder containing pom.xml.
@@ -32,13 +32,12 @@ To use the packaged application, complete the Google setup below, set the three 
    $env:GOOGLE_CLIENT_ID="your-client-id"
    $env:GOOGLE_CLIENT_SECRET="your-client-secret"
    $env:ADMIN_EMAIL="your-admin-email"
-   mvn test
-   mvn spring-boot:run
+   java -jar app/faculty-registration.jar
    ```
 
-   On macOS/Linux set the same three variables with `export NAME="value"`, then run the same Maven commands. The automated tests use mock identities and a temporary database, so require no Google credentials.
+   On macOS/Linux set the same three variables with `export NAME="value"`, then run the same Java command. The automated tests use mock identities and a temporary database, so require no Google credentials.
 
-4. Open http://localhost:8080 and choose **Continue with Google**. Google sign-in needs an internet connection. The first Maven run downloads dependencies. Keep the working directory consistent across runs. SQLite creates faculty.db there and the app writes decoded photographs under photos/ (override with PHOTO_DIR). Back up these together.
+4. Open http://localhost:8080 and choose **Continue with Google**. Google sign-in needs an internet connection. A first source build with Maven/npm downloads dependencies. Keep the working directory consistent across runs. SQLite creates faculty.db there and the app writes decoded photographs under photos/ (override with PHOTO_DIR). Back up these together.
 
 ## Individual demo
 
@@ -50,7 +49,7 @@ To use the packaged application, complete the Google setup below, set the three 
 | Submit a text file renamed .png, an oversized image, or omit a required field. | The upload or form is rejected. |
 | Sign out and sign in with the second account. | The course catalogue is visible and registration is restricted. The integration test also exercises server-side access control. |
 
-## Design decisions
+## Design decisions and viva guide
 
 - Each Courses row represents one offering (year and term). All Course_Schedule rows are checked. A clash requires equal year, term and weekday, with startA < endB and startB < endA. The time field contains a validated, single-day 24-hour interval HH:mm-HH:mm. Courses with no published schedule are unavailable.
 - Faculty are Employees. SQLite allocates employee_id. Faculty_Courses is authoritative for teaching assignments and permits co-teaching. The diagram's optional Courses.faculty can identify a lead faculty member. Section 3.1 does not designate a lead.
@@ -59,3 +58,18 @@ To use the packaged application, complete the Google setup below, set the three 
 - Registration.java validates inputs, checks course conflicts, and writes Employees and Faculty_Courses in one JDBC transaction. Course.java contains the interval rule. Catalog.java loads all meetings. Photos.java verifies image content and writes a generated PNG name outside the public web root. A rejected transaction removes its photo. A process crash between filesystem and database writes can leave an unreferenced image.
 - app.js handles dropdown filtering and form submission. Update both the user-facing filter and the server rule if timetable policy changes. Errors.java maps validation, upload and persistence errors. RegistrationTest.java covers the HTTP and database paths with Spring MockMvc.
 - DatabaseDesign.pdf contains the conceptual diagram, logical relations and complete SQL listing. The executable scripts are under src/main/resources/db. They are idempotent on startup. For a real schema change, migrate existing data explicitly.
+
+## Rebuild after editing source
+
+```powershell
+cd frontend
+npm ci
+npm run build
+npm test
+cd ..
+mvn test
+mvn package
+java -jar target/faculty-registration-1.0.0.jar --spring.profiles.active=demo
+```
+
+The Maven package is a separate executable from `app/faculty-registration.jar`. The supplied `app/` launcher uses the prebuilt release; it does not automatically reflect later source edits. See `AUDIT.md` for the verification status and remaining local checks. Never use the demo profile on a public server.
